@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIFTY Signal Desk — Upstox</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial;background:#0b1020;color:#edf2ff}
+body{margin:0;background:radial-gradient(circle at top,#172647,#0b1020 55%);min-height:100vh}
+main{max-width:980px;margin:auto;padding:36px 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+small,.muted{color:#9ba9c7}.pill{border:1px solid #33415f;padding:7px 12px;border-radius:30px;color:#cbd5e1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:26px}
+.card{background:#131c31;border:1px solid #263553;border-radius:18px;padding:22px}
+.signal{font-size:38px;font-weight:800;color:#fbbf24;margin:8px 0}
+button{background:#6d8cff;color:#071126;border:0;border-radius:10px;padding:13px 18px;font-weight:700;cursor:pointer}
+a{color:#a9bbff;text-decoration:none}.notice{margin-top:20px;padding:16px;border:1px solid #6c5426;background:#2b2111;border-radius:12px;color:#f5d89a}
+</style></head>
+<body><main>
+<header><div><h1>NIFTY Signal Desk</h1><small>Upstox integration · signal-only mode</small></div><span class="pill" id="connection">Broker: not connected</span></header>
+<div class="grid">
+<section class="card"><small>Current system stance</small><div class="signal" id="signal">WAIT</div><p id="reason" class="muted">No verified live feed or strategy is active.</p></section>
+<section class="card"><h3>Connect broker</h3><p class="muted">Sign in securely on Upstox. Your password is not entered here.</p><button onclick="location.href='/auth/login'">Connect Upstox</button></section>
+<section class="card"><h3>Order execution</h3><div class="signal">OFF</div><p class="muted">This starter has no order-placement endpoint.</p></section>
+</div>
+<div class="notice"><strong>Risk notice:</strong> This is not a live signal service yet. No CALL/PUT recommendation is generated. Never trade based on placeholder/demo values. Options can lose their entire premium.</div>
+<p class="muted">Refresh status: <span id="status">checking…</span></p>
+<p><a href="https://upstox.com/developer/api-documentation/v3/get-market-data-feed/" target="_blank" rel="noreferrer">Upstox Market Feed V3 documentation</a></p>
+</main>
+<script>
+async function refresh(){try{const r=await fetch('/api/status');const s=await r.json();
+document.getElementById('connection').textContent='Broker: '+(s.broker_connected?'authorized':'not connected');
+document.getElementById('signal').textContent=s.signal;document.getElementById('reason').textContent=s.reason;
+document.getElementById('status').textContent=s.feed_connected?'live feed active':'feed not connected — WAIT';
+}catch(e){document.getElementById('status').textContent='backend unavailable';}}
+refresh();setInterval(refresh,5000);
+</script></body></html>
